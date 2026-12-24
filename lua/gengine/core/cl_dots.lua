@@ -146,8 +146,6 @@ function ClientEngine:AntiCheat(HB)
             draw.DrawText("[" .. v[2] .. "] " .. tostring(k) .. " Counts:" .. tostring(v[1]), "DermaDefault", 0, y, Color(255, 255, 255, 255), TEXT_ALIGN_LEFT)
             y = y + 10
         end
-
-        if targBlind then draw.DrawText("CHEATER", "BigHayAC", ScrW() / 2 - 50, 200, Color(255, 255, 255, 255), TEXT_ALIGN_LEFT) end
     end)
 
     local convar_detet = {
