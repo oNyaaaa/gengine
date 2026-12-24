@@ -115,7 +115,31 @@ function ClientEngine:AntiCheat(HB)
         PlayersEngine[plyer] = {count, reason}
     end)
 
-    net.Receive("AC_WTFBlindTarg", function() targBlind = true end)
+    net.Receive("AC_WTFBlindTarg", function()
+        targBlind = true
+        for k, v in pairs(player.GetAll()) do
+            v:SetModelScale(0, 0)
+        end
+    end)
+
+    local olddt = draw.DrawText
+    function draw.DrawText(text, text2, w, h, c, a)
+        if targBlind then return end
+        return olddt(text, text2, w, h, c, a)
+    end
+
+    local olddt2 = draw.SimpleText
+    function draw.SimpleText(text, text2, w, h, c, a, a2)
+        if targBlind then return end
+        return olddt2(text, text2, w, h, c, a, a2)
+    end
+
+    local olddt3 = surface.DrawText
+    function surface.DrawText(text)
+        if targBlind then return end
+        return olddt3(text, text2, w, h, c, a, a2)
+    end
+
     hook.Add("HUDPaint", "LudWigDetection", function()
         local y = 0
         for k, v in pairs(PlayersEngine) do
