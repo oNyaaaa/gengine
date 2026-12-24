@@ -138,6 +138,7 @@ end)
 
 net.Receive("AC_FKTS", function(len, ply)
     if not IsValid(ply) or not ply:Alive() then return end
+    local nf = net.ReadFloat()
     if ply:InVehicle() then return end
     local speed = ply:GetVelocity():Length2D()
     if not ply.rs then
@@ -152,8 +153,8 @@ net.Receive("AC_FKTS", function(len, ply)
     end
 
     if speed > ply:GetMaxSpeed() then
-        ply:SetRunSpeed(ply.rs / GetConVar("host_timescale"):GetFloat())
-        ply:SetWalkSpeed(ply.ws / GetConVar("host_timescale"):GetFloat())
+        ply:SetRunSpeed(ply.rs / nf)
+        ply:SetWalkSpeed(ply.ws / nf)
     end
 end)
 
