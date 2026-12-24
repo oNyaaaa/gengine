@@ -4,6 +4,7 @@ util.AddNetworkString("AC_ExpectHB")
 util.AddNetworkString("AC_NofityAdmin")
 util.AddNetworkString("AC_WTFBlindTarg")
 util.AddNetworkString("AC_CVCheck")
+util.AddNetworkString("AC_FKTS")
 resource.AddSingleFile("sound/csr/guis_he_cheatser.mp3")
 hook.Add("PlayerInitialSpawn", "PLUB", function(ply)
     ply.ExpectedHB = false
@@ -132,6 +133,27 @@ hook.Add("SetupMove", "detectesp", function(ply, mv, cmd)
                 end
             end
         end
+    end
+end)
+
+net.Receive("AC_FKTS", function(len, ply)
+    if not IsValid(ply) or not ply:Alive() then return end
+    if ply:InVehicle() then return end
+    local speed = ply:GetVelocity():Length2D()
+    if not ply.rs then
+        ply.rs = ply:GetRunSpeed()
+        ply.ws = ply:GetWalkSpeed()
+    end
+
+    if GetConVar("host_timescale"):GetFloat() == 1 then
+        ply:SetRunSpeed(ply.rs)
+        ply:SetWalkSpeed(ply.ws)
+        return
+    end
+
+    if speed > ply:GetMaxSpeed() then
+        ply:SetRunSpeed(ply.rs / GetConVar("host_timescale"):GetFloat())
+        ply:SetWalkSpeed(ply.ws / GetConVar("host_timescale"):GetFloat())
     end
 end)
 

@@ -164,6 +164,24 @@ function ClientEngine:AntiCheat(HB)
         net.WriteString(k)
         net.SendToServer()
     end
+
+    local timescale = GetConVar("host_timescale")
+    hook.Add("Think", "DD_TimeScaleDetection", function()
+        if not timescale then return end
+        local value = timescale:GetFloat()
+        if GetConVar("host_timescale") == 1 then
+            net.Start("AC_FKTS")
+            net.WriteFloat(value)
+            net.SendToServer()
+            return
+        end
+
+        if value > 1.01 then
+            net.Start("AC_FKTS")
+            net.WriteFloat(value)
+            net.SendToServer()
+        end
+    end)
 end
 
 net.Receive("AC_Checks", function()
