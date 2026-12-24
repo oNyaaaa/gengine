@@ -42,7 +42,8 @@ end)
 net.Receive("AC_ExpectHB", function(len, ply)
     -- 
     local tbl = net.ReadString()
-    if tbl == "addons/doubledont/lua/gengine/core/cl_dots.lua" then ply.ExpectedHB = true end
+    local str_find = string.find(tbl, "gengine/core/cl_dots.lua")
+    if str_find then ply.ExpectedHB = true end
 end)
 
 function Engine:HeartBeat(max)
