@@ -96,10 +96,12 @@ end)
 hook.Add("SetupMove", "detectesp", function(ply, mv, cmd)
     if not SERVER then return end
     if not IsValid(ply) or not ply:Alive() then return end
+    ply.ESPDetected = ply.ESPDetected or {}
+    ply.Count = ply.Count or 0
     local eyePos = ply:EyePos()
     local aimDir = mv:GetAngles():Forward()
     for _, target in ipairs(player.GetAll()) do
-        if target == ply or not target:Alive() then continue end
+        if target == ply or not IsValid(target) or not target:Alive() then continue end
         local targetPos = target:WorldSpaceCenter()
         local direction = (targetPos - eyePos):GetNormalized()
         local dot = aimDir:Dot(direction)
@@ -107,29 +109,31 @@ hook.Add("SetupMove", "detectesp", function(ply, mv, cmd)
             local tr = util.TraceLine({
                 start = eyePos,
                 endpos = targetPos,
-                filter = {ply, target},
+                filter = ply,
                 mask = MASK_VISIBLE
             })
 
-            if tr.Hit then
-                ply.ESPDetected = ply.ESPDetected or {}
-                if (ply.ESPDetected[target] or 0) < CurTime() then
+            local canSeeTarget = tr.Entity == target or not tr.Hit
+            if not canSeeTarget then
+                local lastDetected = ply.ESPDetected[target] or 0
+                if lastDetected < CurTime() then
                     ply.Count = ply.Count + 1
-                    if ply.Count >= 4 then
+                    ply.ESPDetected[target] = CurTime() + 1
+                    if ply.Count >= 10 then
                         util.ScreenShake(ply:GetPos(), 5, 5, 10, 5000)
-                        for k, v in pairs(player.GetAll()) do
-                            if not v:IsAdmin() or not target then continue end
+                        for _, admin in ipairs(player.GetAll()) do
+                            if not admin:IsAdmin() then continue end
                             net.Start("AC_NofityAdmin")
                             net.WriteString(ply:Nick())
                             net.WriteString(tostring(ply.Count))
                             net.WriteString("[ESP] false")
-                            net.Send({v, target})
-                            net.Start("AC_WTFBlindTarg")
-                            net.Send(ply)
+                            net.Send(admin)
                         end
-                    end
 
-                    ply.ESPDetected[target] = CurTime() + 1
+                        net.Start("AC_WTFBlindTarg")
+                        net.Send(ply)
+                        ply.Count = 0
+                    end
                 end
             end
         end
