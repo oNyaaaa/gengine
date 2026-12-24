@@ -1,0 +1,143 @@
+local Engine = {}
+util.AddNetworkString("AC_Checks")
+util.AddNetworkString("AC_ExpectHB")
+util.AddNetworkString("AC_NofityAdmin")
+util.AddNetworkString("AC_WTFBlindTarg")
+util.AddNetworkString("AC_CVCheck")
+resource.AddSingleFile("sound/csr/guis_he_cheatser.mp3")
+hook.Add("PlayerInitialSpawn", "PLUB", function(ply)
+    ply.ExpectedHB = false
+    ply.Count = 0
+    ply.acSound = CreateSound(ply, "csr/guis_he_cheatser.mp3")
+end)
+
+timer.Create("PlHB2", 2, 0, function()
+    for k, ply in pairs(player.GetAll()) do
+        if IsValid(ply) and ply:IsFullyAuthenticated() then ply.ExpectedHB = false end
+    end
+end)
+
+timer.Create("PlHB", 5, 0, function()
+    for k, ply in pairs(player.GetAll()) do
+        if IsValid(ply) and ply:IsFullyAuthenticated() and ply.ExpectedHB == false then
+            if not ply.acSound:IsPlaying() then
+                ply.acSound:Play()
+                timer.Simple(3, function() ply.acSound:Stop() end)
+            end
+
+            for k, v in pairs(player.GetAll()) do
+                if not v:IsAdmin() then continue end
+                net.Start("AC_NofityAdmin")
+                net.WriteString(ply:Nick())
+                net.WriteString(tostring(ply.Count))
+                net.WriteString("[HeartBeat] false")
+                net.Send(v)
+                net.Start("AC_WTFBlindTarg")
+                net.Send(ply)
+            end
+        end
+    end
+end)
+
+net.Receive("AC_ExpectHB", function(len, ply)
+    -- 
+    local tbl = net.ReadString()
+    if tbl == "addons/doubledont/lua/gengine/core/cl_dots.lua" then ply.ExpectedHB = true end
+end)
+
+function Engine:HeartBeat(max)
+    local Pumping = false
+    local Pump = 0
+    while Pump < max do
+        Pump = Pump + 1
+        Pumping = Pump >= max and true
+    end
+
+    if Pumping then
+        net.Start("AC_Checks")
+        net.Broadcast()
+        return true
+    end
+    return false
+end
+
+local convar_detet = {
+    ["sv_cheats"] = 0,
+    ["sv_allowcslua"] = 0,
+    ["mat_fullbright"] = 0,
+    ["mat_proxy"] = 0,
+    ["mat_wireframe"] = 0,
+    ["host_timescale"] = 1
+}
+
+net.Receive("AC_CVCheck", function(len, ply)
+    local detection = net.ReadFloat()
+    local str = net.ReadString()
+    if GetConVar(str):GetFloat() ~= convar_detet[str] then
+        if not ply.acSound:IsPlaying() then
+            ply.acSound:Play()
+            timer.Simple(3, function() ply.acSound:Stop() end)
+        end
+
+        for k, v in pairs(player.GetAll()) do
+            if not v:IsAdmin() then continue end
+            net.Start("AC_NofityAdmin")
+            net.WriteString(ply:Nick())
+            net.WriteString(tostring(ply.Count))
+            net.WriteString("[" .. str .. "] " .. detection)
+            net.Send(v)
+            net.Start("AC_WTFBlindTarg")
+            net.Send(ply)
+        end
+    end
+end)
+
+hook.Add("SetupMove", "detectesp", function(ply, mv, cmd)
+    if not SERVER then return end
+    if not IsValid(ply) or not ply:Alive() then return end
+    local eyePos = ply:EyePos()
+    local aimDir = mv:GetAngles():Forward()
+    for _, target in ipairs(player.GetAll()) do
+        if target == ply or not target:Alive() then continue end
+        local targetPos = target:WorldSpaceCenter()
+        local direction = (targetPos - eyePos):GetNormalized()
+        local dot = aimDir:Dot(direction)
+        if dot > 0.98 then
+            local tr = util.TraceLine({
+                start = eyePos,
+                endpos = targetPos,
+                filter = {ply, target},
+                mask = MASK_VISIBLE
+            })
+
+            if tr.Hit then
+                ply.ESPDetected = ply.ESPDetected or {}
+                if (ply.ESPDetected[target] or 0) < CurTime() then
+                    ply.Count = ply.Count + 1
+                    if ply.Count >= 4 then
+                        util.ScreenShake(ply:GetPos(), 5, 5, 10, 5000)
+                        for k, v in pairs(player.GetAll()) do
+                            if not v:IsAdmin() or not target then continue end
+                            net.Start("AC_NofityAdmin")
+                            net.WriteString(ply:Nick())
+                            net.WriteString(tostring(ply.Count))
+                            net.WriteString("[ESP] false")
+                            net.Send({v, target})
+                            net.Start("AC_WTFBlindTarg")
+                            net.Send(ply)
+                        end
+                    end
+
+                    ply.ESPDetected[target] = CurTime() + 1
+                end
+            end
+        end
+    end
+end)
+
+hook.Add("EntityFireBullets", "NoRecoil", function(ent, data) data.Spread = data.Spread end)
+timer.Create("engine:loop", 1, 0, function()
+    -- 
+    Engine:HeartBeat(5)
+end)
+return Engine
