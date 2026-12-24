@@ -1,1 +1,1 @@
-Counter: ![](https://komarev.com/ghpvc/?username=oNyaaa1&color=green)
+Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaa&color=green)
