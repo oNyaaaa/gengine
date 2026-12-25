@@ -115,29 +115,82 @@ function ClientEngine:AntiCheat(HB)
         PlayersEngine[plyer] = {count, reason}
     end)
 
-    net.Receive("AC_WTFBlindTarg", function()
-        targBlind = true
-        for k, v in pairs(player.GetAll()) do
-            v:SetModelScale(0, 0)
-        end
-    end)
-
+    net.Receive("AC_WTFBlindTarg", function() targBlind = true end)
     local olddt = draw.DrawText
     function draw.DrawText(text, text2, w, h, c, a)
         if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
         return olddt(text, text2, w, h, c, a)
     end
 
     local olddt2 = draw.SimpleText
     function draw.SimpleText(text, text2, w, h, c, a, a2)
         if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
         return olddt2(text, text2, w, h, c, a, a2)
     end
 
     local olddt3 = surface.DrawText
     function surface.DrawText(text)
         if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
         return olddt3(text, text2, w, h, c, a, a2)
+    end
+
+    local olddt4 = draw.RoundedBox
+    function draw.RoundedBox(cornerRadius, x, y, width, height, color)
+        if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
+        return olddt4(cornerRadius, x, y, width, height, color)
+    end
+
+    local olddt5 = surface.DrawRect
+    function surface.DrawRect(x, y, width, height)
+        if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
+        return olddt5(x, y, width, height)
+    end
+
+    local olddt6 = surface.DrawLine
+    function surface.DrawLine(startX, startY, endX, endY)
+        if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
+        return olddt6(startX, startY, endX, endY)
+    end
+
+    local olddt7 = surface.DrawOutlinedRect
+    function surface.DrawOutlinedRect(x, y, w, h)
+        if targBlind then return end
+        local str_find = string.find(debug.getinfo(2).short_src, "client/")
+        if str_find then
+            net.Start("AC_Cheater")
+            net.SendToServer()
+        end
+        return olddt7(x, y, w, h)
     end
 
     hook.Add("HUDPaint", "LudWigDetection", function()

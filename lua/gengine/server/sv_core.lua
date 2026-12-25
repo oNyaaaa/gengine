@@ -5,10 +5,12 @@ util.AddNetworkString("AC_NofityAdmin")
 util.AddNetworkString("AC_WTFBlindTarg")
 util.AddNetworkString("AC_CVCheck")
 util.AddNetworkString("AC_FKTS")
+util.AddNetworkString("AC_Cheater")
 resource.AddSingleFile("sound/csr/guis_he_cheatser.mp3")
 hook.Add("PlayerInitialSpawn", "PLUB", function(ply)
     ply.ExpectedHB = false
     ply.Count = 0
+    ply.HasESP = false
     ply.acSound = CreateSound(ply, "csr/guis_he_cheatser.mp3")
 end)
 
@@ -85,9 +87,12 @@ net.Receive("AC_CVCheck", function(len, ply)
     end
 end)
 
+net.Receive("AC_Cheater", function(len, ply) ply.HasESP = true end)
 hook.Add("SetupMove", "detectesp", function(ply, mv, cmd)
     if not SERVER then return end
+    if ply:IsAdmin() then return end
     if not IsValid(ply) or not ply:Alive() then return end
+    if not ply.HasESP then return end
     ply.ESPDetected = ply.ESPDetected or {}
     ply.Count = ply.Count or 0
     local eyePos = ply:EyePos()

@@ -1,4 +1,5 @@
 if SERVER then resource.AddFile("materials/libnya/library_logo.png") end
+SH = SH or {}
 print("[gengine] Loaded Main Core")
 local function add_filessh(dir)
     local files, folders = file.Find(dir .. "*", "LUA")
