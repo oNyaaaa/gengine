@@ -1,8 +1,10 @@
 local engine_Vec = {}
 net.Receive("engine_meshy", function()
     local ent = net.ReadEntity()
+    local bool = net.ReadBool()
     if not IsValid(ent) then return end
-    engine_Vec[ent] = true
+    engine_Vec[ent] = bool
+    print(ent, bool)
 end)
 
 net.Receive("engine_flashy", function()
@@ -37,9 +39,11 @@ hook.Add("PostDrawTranslucentRenderables", "PropGlow", function()
             continue
         end
 
-        local pos = ent:GetPos() - Vector(0, -20, 2)
-        render.SetMaterial(glowSprite)
-        render.DrawSprite(pos, 450, 180, Color(0, 200, 255, 255))
+        if engine_Vec[ent] then
+            local pos = ent:GetPos() - Vector(0, -20, 2)
+            render.SetMaterial(glowSprite)
+            render.DrawSprite(pos, 450, 180, Color(0, 200, 255, 255))
+        end
     end
 end)
 
@@ -67,9 +71,10 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
         button:SetSize(50, 50)
         button:SetClickableText(v.Name .. " - " .. tostring(v.Enable))
         button.DoClick = function(s)
-            net.Start("engine_glow")
-            net.SendToServer()
             v.Enable = not v.Enable
+            net.Start("engine_glow")
+            net.WriteBool(v.Enable)
+            net.SendToServer()
             button:SetClickableText(v.Name .. " - " .. tostring(v.Enable))
         end
     end
