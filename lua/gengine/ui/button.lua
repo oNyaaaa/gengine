@@ -25,4 +25,9 @@ function PANEL:Paint(w, h)
     draw.SimpleText(tostring(self.Text), "libgen_button", w / 2, h / 2, Color(255, 255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end
 
-vgui.Register("libgen_button", PANEL, "DButton")
+vgui.Register("Engine_Button", PANEL, "DButton")
+
+function SH.Engine:GetButton(parent)
+    return vgui.Create("Engine_Button", parent)
+end
+
