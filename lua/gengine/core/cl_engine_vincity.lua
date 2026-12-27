@@ -4,7 +4,6 @@ net.Receive("engine_meshy", function()
     local bool = net.ReadBool()
     if not IsValid(ent) then return end
     engine_Vec[ent] = bool
-    print(ent, bool)
 end)
 
 net.Receive("engine_flashy", function()
