@@ -20,7 +20,7 @@ A custom Garry's Mod Lua framework built around engine utilities, client/server 
 - Dynamic lighting effects.
 - Custom vehicle interaction menu.
 - Networked vehicle effects.
-- `engine_pimpmyride` console command.
+- `engine_pimpmyride` console command. [Must be looking at the vehicle]
 
 ### 🎨 VGUI Library
 Custom reusable Derma components:
