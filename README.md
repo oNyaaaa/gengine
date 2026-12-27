@@ -87,4 +87,4 @@ Anti-cheat functionality should not be considered production-ready or guaranteed
 
 ## Author
 
-Developed by **oNyaaa1**.
+Developed by **oNyaaaa**.
