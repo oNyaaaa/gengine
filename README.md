@@ -88,8 +88,3 @@ Anti-cheat functionality should not be considered production-ready or guaranteed
 ## Author
 
 Developed by **oNyaaa1**.
-
-< How do i install? >
-
-Put your addon in here, C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\garrysmod\addons\name
-Change <name> to addon name like gmodengine or something!
