@@ -40,12 +40,12 @@ hook.Add("Think", "flashyengine", function()
     end
 
     local Car = ply:GetEyeTrace().Entity
-    if not IsValid(Car) or not Car:IsVehicle() and not ply:InVehicle() then return end
-    if not ply:KeyDown(IN_SPEED) then return end
-    net.Start("engine_speedspark_send")
-    net.WriteEntity(Car)
-    net.WriteString(StringIsExhast)
-    net.SendToServer()
+    if IsValid(Car) and Car:IsVehicle() and ply:KeyDown(IN_SPEED) and ply:InVehicle() then
+        net.Start("engine_speedspark_send")
+        net.WriteEntity(Car)
+        net.WriteString(StringIsExhast)
+        net.SendToServer()
+    end
 end)
 
 local glowSprite = Material("sprites/light_glow02_add")
@@ -124,8 +124,6 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
             net.WriteString(v.Name)
             net.SendToServer()
             StringIsExhast = v.Name
-            print(v.Name)
-            button:SetClickableText(txt_cex .. v.Name .. " Enabled: " .. v.Name)
         end
     end
 end)
