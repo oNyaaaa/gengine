@@ -1,6 +1,6 @@
 Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaa&color=green)
 
-[![IMAGE ALT TEXT HERE]([https://img.youtube.com/vi/SVxcdfE47Fw/0.jpg](https://i9.ytimg.com/vi/SVxcdfE47Fw/mqdefault.jpg?v=6b32642c&sqp=CKzGydkG&rs=AOn4CLAgGY79cIaK5QF4IuMzzWfxC-Ro2g))](https://www.youtube.com/watch?v=SVxcdfE47Fw)
+[![IMAGE ALT TEXT HERE]([[https://img.youtube.com/vi/SVxcdfE47Fw/0.jpg](https://www.youtube.com/watch?v=SVxcdfE47Fw)
 # gEngine
 
 A custom Garry's Mod Lua framework built around engine utilities, client/server communication, anti-cheat experiments, vehicle customization, and reusable VGUI components.
