@@ -2,6 +2,21 @@ if SERVER then resource.AddFile("materials/libnya/library_logo.png") end
 SH = SH or {}
 SH.Engine = SH.Engine or {}
 print("[gengine] Loaded Main Core")
+if SERVER then
+    AddCSLuaFile("gengine/particles/sh_particles.lua")
+    AddCSLuaFile("gengine/particles/cl_particles.lua")
+    AddCSLuaFile("gengine/particles/effects/cl_sparks.lua")
+    AddCSLuaFile("gengine/particles/effects/cl_smoke.lua")
+    AddCSLuaFile("gengine/particles/effects/cl_fire.lua")
+end
+
+include("gengine/particles/sh_particles.lua")
+if SERVER then
+    include("gengine/particles/sv_particles.lua")
+else
+    include("gengine/particles/cl_particles.lua")
+end
+
 local function add_filessh(dir)
     local files, folders = file.Find(dir .. "*", "LUA")
     for _, file_name in pairs(files) do

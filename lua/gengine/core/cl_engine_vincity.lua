@@ -23,11 +23,29 @@ net.Receive("engine_flashy", function()
     end
 end)
 
+net.Receive("engine_speedspark", function()
+    local Car = net.ReadEntity()
+    local eff = net.ReadString()
+    local pos = Car:LocalToWorld(Vector(0, -110, 20))
+    Engine_Particles:Create(eff, pos, 12)
+end)
+
+local StringIsExhast = "sparks"
 hook.Add("Think", "flashyengine", function()
-    if input.IsKeyDown(KEY_F) then
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+    if input.IsKeyDown(KEY_F) and ply:InVehicle() then
         net.Start("engine_Flashy_Send")
         net.SendToServer()
     end
+
+    local Car = ply:GetEyeTrace().Entity
+    if not IsValid(Car) or not Car:IsVehicle() and not ply:InVehicle() then return end
+    if not ply:KeyDown(IN_SPEED) then return end
+    net.Start("engine_speedspark_send")
+    net.WriteEntity(Car)
+    net.WriteString(StringIsExhast)
+    net.SendToServer()
 end)
 
 local glowSprite = Material("sprites/light_glow02_add")
@@ -57,6 +75,21 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
                 Enable = false
             }
         }
+
+        Car.EngineGlow = {
+            {
+                Name = "fire",
+                Enable = false
+            },
+            {
+                Name = "smoke",
+                Enable = false
+            },
+            {
+                Name = "sparks",
+                Enable = false
+            },
+        }
     end
 
     local frame = SH.Engine:GetFrame()
@@ -68,13 +101,31 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
         local button = SH.Engine:GetButton(scroll)
         button:SetPos(5, 50)
         button:SetSize(50, 50)
-        button:SetClickableText(v.Name .. " - " .. tostring(v.Enable))
+        local txt_cex = "Car Glow: "
+        button:SetClickableText(txt_cex .. v.Name .. " - " .. tostring(v.Enable))
         button.DoClick = function(s)
             v.Enable = not v.Enable
             net.Start("engine_glow")
             net.WriteBool(v.Enable)
             net.SendToServer()
-            button:SetClickableText(v.Name .. " - " .. tostring(v.Enable))
+            button:SetClickableText(txt_cex .. v.Name .. " - " .. tostring(v.Enable))
+        end
+    end
+
+    for k, v in pairs(Car.EngineGlow) do
+        local button = SH.Engine:GetButton(scroll)
+        button:SetPos(5, 50)
+        button:SetSize(50, 50)
+        local txt_cex = "Exhast Glow: "
+        button:SetClickableText(txt_cex .. v.Name)
+        button.DoClick = function(s)
+            net.Start("engine_speedspark_send")
+            net.WriteEntity(Car)
+            net.WriteString(v.Name)
+            net.SendToServer()
+            StringIsExhast = v.Name
+            print(v.Name)
+            button:SetClickableText(txt_cex .. v.Name .. " Enabled: " .. v.Name)
         end
     end
 end)
