@@ -1,5 +1,7 @@
 Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaa&color=green)
 
+Discord: ![](https://discord.gg/sJTPKJsfJ2)
+
 [![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/SVxcdfE47Fw/0.jpg)](https://www.youtube.com/watch?v=SVxcdfE47Fw)
 
 # gEngine
