@@ -29,6 +29,7 @@ local has = {
     ["fire"] = true,
     ["smoke"] = true,
     ["sparks"] = true,
+    ["none"] = true,
 }
 
 net.Receive("engine_speedspark_send", function(len, ply)

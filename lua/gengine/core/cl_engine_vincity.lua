@@ -48,6 +48,33 @@ hook.Add("Think", "flashyengine", function()
     end
 end)
 
+Engine_Particles:Register("glow_under", function(pos, amount)
+    local emitter = ParticleEmitter(pos)
+    if not emitter then return end
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+    local Car = ply:GetEyeTrace().Entity
+    for i = 1, amount do
+        local ang = Car:GetAngles()
+        local offset = ang:Forward() * math.Rand(-20, 20) + ang:Right() * math.Rand(-65, 65) + ang:Up() * -2
+        local particle = emitter:Add("sprites/light_glow02_add", pos + offset)
+        if not particle then continue end
+        particle:SetVelocity(Vector(0, 0, 2))
+        particle:SetGravity(Vector(0, 0, 0))
+        particle:SetDieTime(0.015)
+        particle:SetStartAlpha(180)
+        particle:SetEndAlpha(0)
+        particle:SetStartSize(math.Rand(20, 35))
+        particle:SetEndSize(math.Rand(35, 50))
+        particle:SetColor(0, 200, 255)
+        particle:SetAirResistance(0)
+        particle:SetRoll(math.Rand(0, 360))
+        particle:SetRollDelta(0)
+    end
+
+    emitter:Finish()
+end)
+
 local glowSprite = Material("sprites/light_glow02_add")
 hook.Add("PostDrawTranslucentRenderables", "PropGlow", function()
     for ent in pairs(engine_Vec) do
@@ -57,9 +84,10 @@ hook.Add("PostDrawTranslucentRenderables", "PropGlow", function()
         end
 
         if engine_Vec[ent] then
-            local pos = ent:GetPos() - Vector(0, -20, 2)
-            render.SetMaterial(glowSprite)
-            render.DrawSprite(pos, 450, 180, Color(0, 200, 255, 255))
+            local pos = ent:LocalToWorld(Vector(0, -20, 2))
+            Engine_Particles:Create("glow_under", pos, 100, ent)
+            -- render.SetMaterial(glowSprite)
+            --r/ender.DrawSprite(pos, 450, 180, Color(0, 200, 255, 255))
         end
     end
 end)
@@ -112,18 +140,32 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
         end
     end
 
-    for k, v in pairs(Car.EngineGlow) do
-        local button = SH.Engine:GetButton(scroll)
-        button:SetPos(5, 50)
-        button:SetSize(50, 50)
-        local txt_cex = "Exhast Glow: "
-        button:SetClickableText(txt_cex .. v.Name)
-        button.DoClick = function(s)
+    local button = SH.Engine:GetButton(scroll)
+    button:SetPos(5, 50)
+    button:SetSize(50, 50)
+    local txt_cex = "Exhast Glow: "
+    button:SetClickableText(txt_cex .. StringIsExhast)
+    button.DoClick = function(s)
+        local menu = DermaMenu()
+        for k, v in pairs(Car.EngineGlow) do
+            menu:AddOption(v.Name, function()
+                net.Start("engine_speedspark_send")
+                net.WriteEntity(Car)
+                net.WriteString(v.Name)
+                net.SendToServer()
+                StringIsExhast = v.Name
+                button:SetClickableText(txt_cex .. StringIsExhast)
+            end)
+        end
+
+        menu:AddOption("None", function()
             net.Start("engine_speedspark_send")
             net.WriteEntity(Car)
-            net.WriteString(v.Name)
+            net.WriteString("none")
             net.SendToServer()
-            StringIsExhast = v.Name
-        end
+            StringIsExhast = "none"
+        end)
+
+        menu:Open()
     end
 end)
