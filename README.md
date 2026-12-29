@@ -4,7 +4,7 @@ Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaa&color=green)
 [![IMAGE ALT TEXT HERE](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJB17t2K6ZW7cF6968tpKKD-i8bTxCpkiHqHOFMSjDmg&s)](https://discord.gg/sJTPKJsfJ2)
 #
 
-[![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/SVxcdfE47Fw/0.jpg)](https://www.youtube.com/watch?v=SVxcdfE47Fw)
+[![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/3GkYLVK23yk/0.jpg)](https://www.youtube.com/watch?v=3GkYLVK23yk)
 
 # gEngine
 
