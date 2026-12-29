@@ -30,6 +30,14 @@ net.Receive("engine_speedspark", function()
     Engine_Particles:Create(eff, pos, 12)
 end)
 
+local ScreenBlur = false
+hook.Add("RenderScreenspaceEffects", "PostProcessingExample", function()
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+    local Car = ply:GetEyeTrace().Entity
+    if ScreenBlur and IsValid(Car) and Car:IsVehicle() and ply:KeyDown(IN_SPEED) and ply:InVehicle() then DrawMotionBlur(0.2, 0.8, 0.01) end
+end)
+
 local StringIsExhast = "sparks"
 hook.Add("Think", "flashyengine", function()
     local ply = LocalPlayer()
@@ -75,7 +83,6 @@ Engine_Particles:Register("glow_under", function(pos, amount)
     emitter:Finish()
 end)
 
-local glowSprite = Material("sprites/light_glow02_add")
 hook.Add("PostDrawTranslucentRenderables", "PropGlow", function()
     for ent in pairs(engine_Vec) do
         if not IsValid(ent) then
@@ -86,8 +93,6 @@ hook.Add("PostDrawTranslucentRenderables", "PropGlow", function()
         if engine_Vec[ent] then
             local pos = ent:LocalToWorld(Vector(0, -20, 2))
             Engine_Particles:Create("glow_under", pos, 100, ent)
-            -- render.SetMaterial(glowSprite)
-            --r/ender.DrawSprite(pos, 450, 180, Color(0, 200, 255, 255))
         end
     end
 end)
@@ -167,5 +172,15 @@ concommand.Add("engine_pimpmyride", function(ply, cmd, args)
         end)
 
         menu:Open()
+    end
+
+    local button2 = SH.Engine:GetButton(scroll)
+    button2:SetPos(5, 50)
+    button2:SetSize(50, 50)
+    local txt_cex2 = "Visual ScreenBlur: "
+    button2:SetClickableText(txt_cex2 .. tostring(ScreenBlur))
+    button2.DoClick = function(s)
+        ScreenBlur = not ScreenBlur
+        button2:SetClickableText(txt_cex2 .. tostring(ScreenBlur))
     end
 end)
